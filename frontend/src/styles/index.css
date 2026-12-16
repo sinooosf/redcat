@@ -1,0 +1,78 @@
+@import "@fontsource/plus-jakarta-sans/500.css";
+@import "@fontsource/plus-jakarta-sans/600.css";
+@import "@fontsource/plus-jakarta-sans/700.css";
+@import "@fontsource/plus-jakarta-sans/800.css";
+@import "@fontsource/montserrat/800.css";
+@import "tailwindcss";
+
+:root {
+  --redcat-red: #f20d2e;
+  --redcat-red-deep: #d60a27;
+  --redcat-wine: #5e0e19;
+  --redcat-burgundy: #690f17;
+  --redcat-text: #3d1118;
+  --redcat-muted: #5b4c4f;
+  --redcat-warm: #fff8f6;
+  --redcat-blush: #fce8e6;
+  --redcat-pink: #fff0ed;
+  --intro-bg: #f9eee8;
+  --u: 1px; /* one design pixel; overridden by .comp */
+}
+
+@theme {
+  --font-brand: "Montserrat", "Plus Jakarta Sans", sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-red-brand: var(--redcat-red);
+  --color-wine: var(--redcat-wine);
+  --color-burgundy: var(--redcat-burgundy);
+  --color-muted: var(--redcat-muted);
+  --color-blush: var(--redcat-blush);
+}
+
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: var(--redcat-warm);
+  color: var(--redcat-text);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* The marketing page is drawn as a composition measured in "design pixels".
+   Desktop reference = 955 units wide, mobile reference = 266 units wide. */
+.comp {
+  position: relative;
+  container-type: inline-size;
+  margin-inline: auto;
+}
+.comp--desktop { --u: calc(100cqw / 955); }
+.comp--mobile { --u: calc(100cqw / 266); }
+
+.field {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: rgba(255, 255, 255, 0.72);
+  border-radius: calc(var(--u) * 7);
+  color: var(--redcat-text);
+  font: 600 calc(var(--u) * 11) var(--font-sans);
+  padding: calc(var(--u) * 6) calc(var(--u) * 8);
+  box-shadow: inset 0 0 0 1px rgba(242, 13, 46, 0.07);
+  transition: box-shadow 0.2s;
+  resize: none;
+}
+.field::placeholder { color: #5b4c4f; opacity: 0.95; }
+.field:focus-visible { box-shadow: inset 0 0 0 1.5px var(--redcat-red); background: #fff; }
+.field[aria-invalid="true"] { box-shadow: inset 0 0 0 1.5px var(--redcat-red); background: #fff5f5; }
+
+.wave-drift { animation: wave-drift 9s ease-in-out infinite alternate; }
+.wave-drift-slow { animation: wave-drift 13s ease-in-out infinite alternate-reverse; }
+@keyframes wave-drift { from { transform: translate3d(-0.6%, 0, 0); } to { transform: translate3d(0.6%, 2px, 0); } }
+
+:focus-visible { outline: 2px solid var(--redcat-red); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .wave-drift, .wave-drift-slow { animation: none; }
+}
