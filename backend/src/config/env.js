@@ -21,6 +21,8 @@ export function loadConfig(overrides = {}) {
       .filter(Boolean),
     // 'lax' for same-site deployments, 'none' when the frontend lives on another domain.
     cookieSameSite: env.COOKIE_SAMESITE || 'lax',
+    // How many proxies sit in front of the API (Render = 1; Vercel -> Render = 2).
+    trustProxy: Number(env.TRUST_PROXY ?? 1),
     serveFrontend: env.SERVE_FRONTEND === 'true',
     frontendDist: env.FRONTEND_DIST || path.resolve(here, '../../../frontend/dist'),
     rateLimits: {

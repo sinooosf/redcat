@@ -11,7 +11,7 @@ import { errorHandler, notFound } from './middleware/errors.js';
 
 export function createApp({ pool, config }) {
   const app = express();
-  if (config.isProduction) app.set('trust proxy', 1); // behind Render's proxy: real client IPs for rate limiting
+  if (config.isProduction) app.set('trust proxy', config.trustProxy); // real client IPs for rate limiting behind Render/Vercel
   app.disable('x-powered-by');
 
   app.use(
