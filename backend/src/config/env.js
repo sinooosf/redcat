@@ -25,11 +25,13 @@ export function loadConfig(overrides = {}) {
     trustProxy: Number(env.TRUST_PROXY ?? 1),
     serveFrontend: env.SERVE_FRONTEND === 'true',
     frontendDist: env.FRONTEND_DIST || path.resolve(here, '../../../frontend/dist'),
-    rateLimits: {
-      contact: { windowMs: 10 * 60 * 1000, max: 5 },
-      login: { windowMs: 15 * 60 * 1000, max: 10 },
-    },
     ...overrides,
+  };
+  config.rateLimits = {
+    contact: { windowMs: 10 * 60 * 1000, max: 5 },
+    login: { windowMs: 15 * 60 * 1000, max: 10 },
+    visit: { windowMs: 10 * 60 * 1000, max: 60 },
+    ...(overrides.rateLimits || {}),
   };
   config.isProduction = config.nodeEnv === 'production';
 

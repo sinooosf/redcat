@@ -34,7 +34,7 @@ export default function GuideLine({ triggerRef }) {
           // progress follows the page scroll: 0 at the top, fully drawn at the very bottom
           start: 0,
           end: 'max',
-          scrub: 0.6,
+          scrub: 0.3,
           invalidateOnRefresh: true,
         },
       });
@@ -53,7 +53,7 @@ export default function GuideLine({ triggerRef }) {
       aria-hidden="true"
       viewBox={`0 0 ${L.W} ${L.H}`}
       className="pointer-events-none absolute left-0 top-0 overflow-visible"
-      style={{ width: '100%', height: px(L.H), zIndex: 1 }}
+      style={{ width: '100%', height: px(L.H), zIndex: 1, willChange: 'transform', transform: 'translateZ(0)' }}
     >
       <path
         ref={pathRef}

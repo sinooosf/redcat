@@ -64,6 +64,7 @@ function Inbox({ admin, onLoggedOut }) {
   const [filter, setFilter] = useState('all');
   const [items, setItems] = useState([]);
   const [stats, setStats] = useState({ total: 0, unread: 0 });
+  const [visits, setVisits] = useState(null);
   const [selectedId, setSelectedId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -84,6 +85,15 @@ function Inbox({ admin, onLoggedOut }) {
   }, [filter, handle]);
 
   useEffect(() => { setLoading(true); load(); }, [load]);
+
+  // visitor numbers: refreshed on open and every minute; never blocks the inbox if it fails
+  useEffect(() => {
+    let alive = true;
+    const loadVisits = () => api(`/admin/stats?tz=${new Date().getTimezoneOffset()}`).then((d) => alive && setVisits(d.visits)).catch(() => {});
+    loadVisits();
+    const t = setInterval(loadVisits, 60000);
+    return () => { alive = false; clearInterval(t); };
+  }, []);
 
   const selected = items.find((m) => m.id === selectedId) || null;
 
@@ -117,7 +127,7 @@ function Inbox({ admin, onLoggedOut }) {
         <span className="hidden text-muted sm:inline">{admin.email}</span>
         <button onClick={logout} className="rounded-full bg-white px-4 py-1.5 font-bold text-wine shadow">Log out</button>
       </div>}>
-      <div className="mb-5 grid grid-cols-2 gap-3 sm:max-w-md">
+      <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-5">
         <div className="rounded-2xl bg-white/80 p-4 shadow-[0_10px_26px_rgba(242,13,46,.08)]">
           <div className="text-xs font-bold uppercase tracking-wide text-muted">Total messages</div>
           <div data-testid="stat-total" className="text-3xl font-extrabold text-wine">{stats.total}</div>
@@ -126,6 +136,12 @@ function Inbox({ admin, onLoggedOut }) {
           <div className="text-xs font-bold uppercase tracking-wide text-muted">Unread</div>
           <div data-testid="stat-unread" className="text-3xl font-extrabold text-red-brand">{stats.unread}</div>
         </div>
+        {[['Visitors today', 'today'], ['Last 7 days', 'last7'], ['All-time visits', 'total']].map(([label, key]) => (
+          <div key={key} className="rounded-2xl bg-wine p-4 text-white shadow-[0_10px_26px_rgba(94,14,25,.25)]">
+            <div className="text-xs font-bold uppercase tracking-wide text-white/70">{label}</div>
+            <div data-testid={`visits-${key}`} className="text-3xl font-extrabold">{visits ? visits[key].toLocaleString() : '–'}</div>
+          </div>
+        ))}
       </div>
 
       <div role="tablist" aria-label="Filter messages" className="mb-4 flex gap-2">

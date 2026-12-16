@@ -4,6 +4,8 @@ import { cleanup } from '@testing-library/react';
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
+globalThis.fetch = vi.fn(() => Promise.resolve({ ok: true, status: 204, json: () => Promise.resolve({}) }));
+
 // jsdom lacks these browser APIs
 window.scrollTo = () => {};
 Element.prototype.scrollIntoView = Element.prototype.scrollIntoView || (() => {});

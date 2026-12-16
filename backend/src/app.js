@@ -7,6 +7,7 @@ import cookieParser from 'cookie-parser';
 import { createRoutes } from './routes/index.js';
 import { createMessagesService } from './services/messages.service.js';
 import { createAdminsService } from './services/admins.service.js';
+import { createVisitsService } from './services/visits.service.js';
 import { errorHandler, notFound } from './middleware/errors.js';
 
 export function createApp({ pool, config }) {
@@ -32,7 +33,7 @@ export function createApp({ pool, config }) {
   app.use(express.json({ limit: '10kb' }));
   app.use(cookieParser());
 
-  const services = { config, messages: createMessagesService(pool), admins: createAdminsService(pool) };
+  const services = { config, messages: createMessagesService(pool), admins: createAdminsService(pool), visits: createVisitsService(pool) };
   app.use('/api', createRoutes(services));
   app.use('/api', notFound);
 

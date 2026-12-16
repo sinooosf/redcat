@@ -1,6 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, act } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { render, screen, fireEvent, act, waitFor } from '@testing-library/react';
 import IntroVideo from '../components/IntroVideo.jsx';
 import App from '../App.jsx';
 import { MemoryRouter } from 'react-router-dom';
@@ -14,7 +13,6 @@ describe('IntroVideo', () => {
     render(<IntroVideo onFinish={() => {}} />);
     const v = screen.getByTestId('intro-video');
     expect(v.getAttribute('src')).toBe('/videos/intro-desktop.mp4');
-    expect(v.muted).toBe(true);
     expect(v).toHaveAttribute('playsinline');
   });
 
@@ -32,18 +30,36 @@ describe('IntroVideo', () => {
     expect(onFinish).toHaveBeenCalledTimes(1);
   });
 
-  it('can be skipped', async () => {
-    const onFinish = vi.fn();
-    render(<IntroVideo onFinish={onFinish} />);
-    await userEvent.click(screen.getByRole('button', { name: /skip intro/i }));
-    expect(onFinish).toHaveBeenCalledTimes(1);
+  it('has no skip button and plays with its sound when the browser allows it', async () => {
+    const play = vi.spyOn(window.HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+    await act(async () => { render(<IntroVideo onFinish={() => {}} />); });
+    expect(screen.queryByRole('button', { name: /skip/i })).not.toBeInTheDocument();
+    expect(play).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('intro-video').muted).toBe(false);
+    expect(screen.queryByTestId('sound-hint')).not.toBeInTheDocument();
   });
 
-  it('never traps the visitor when autoplay is blocked', async () => {
+  it('falls back to muted playback when sound autoplay is blocked, then turns sound on at the first tap', async () => {
+    const play = vi.spyOn(window.HTMLMediaElement.prototype, 'play')
+      .mockRejectedValueOnce(new DOMException('blocked', 'NotAllowedError'))
+      .mockResolvedValue(undefined);
+    const onFinish = vi.fn();
+    await act(async () => { render(<IntroVideo onFinish={onFinish} />); });
+    const video = screen.getByTestId('intro-video');
+    expect(onFinish).not.toHaveBeenCalled(); // keeps playing, silently
+    expect(video.muted).toBe(true);
+    expect(screen.getByTestId('sound-hint')).toBeInTheDocument();
+    await act(async () => { window.dispatchEvent(new Event('pointerdown')); });
+    expect(video.muted).toBe(false);
+    expect(screen.queryByTestId('sound-hint')).not.toBeInTheDocument();
+    expect(play).toHaveBeenCalledTimes(3);
+  });
+
+  it('never traps the visitor when the video cannot play at all', async () => {
     vi.spyOn(window.HTMLMediaElement.prototype, 'play').mockRejectedValue(new DOMException('blocked', 'NotAllowedError'));
     const onFinish = vi.fn();
     await act(async () => { render(<IntroVideo onFinish={onFinish} />); });
-    expect(onFinish).toHaveBeenCalled();
+    expect(onFinish).toHaveBeenCalledTimes(1);
   });
 
   it('finishes when the video fails to load', () => {
@@ -57,12 +73,13 @@ describe('IntroVideo', () => {
 describe('App intro flow', () => {
   const renderApp = (path = '/') => render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>);
 
-  it('plays the intro first, then shows the website, and remembers it for the visit', async () => {
+  it('plays the intro on top, with the site already rendered underneath, then fades away when the video ends', async () => {
     renderApp();
     expect(screen.getByTestId('intro')).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: /skip intro/i }));
-    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(/Two Channels\.\s*One Kitchen\./);
+    expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument(); // ready, so nothing "pops in" later
+    fireEvent.ended(screen.getByTestId('intro-video'));
+    await waitFor(() => expect(screen.queryByTestId('intro')).not.toBeInTheDocument(), { timeout: 4000 });
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Two Channels\.\s*One Kitchen\./);
     expect(sessionStorage.getItem('redcat:intro-seen')).toBe('1');
   });
 

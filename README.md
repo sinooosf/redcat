@@ -19,7 +19,7 @@ The reference has two separate compositions, so the site has two separate layout
 
 Every element is placed in *design pixels* measured from the reference (`1 unit = composition width / 955` or `/ 266`, via CSS container units), so the proportions stay identical at any width. To nudge something, edit its coordinates in `layouts.js`.
 
-The intro video (`public/videos`) plays first: the landscape clip on desktop, the portrait clip on phones/portrait tablets. It has a **Skip intro** button (or `Esc`), is skipped for `prefers-reduced-motion`, never blocks the site if autoplay or loading fails, and plays once per browser session. The guide line (`animations/GuideLine.jsx`) is an SVG path whose `stroke-dashoffset` is scrubbed by GSAP ScrollTrigger across the page scroll, so it draws as you scroll down and un-draws when you scroll up.
+The intro video (`public/videos`) plays first: the landscape clip on desktop, the portrait clip on phones/portrait tablets. It plays with sound and has no skip button (if the browser blocks sound on a first visit it plays muted and shows "Tap anywhere for sound"); it fades out smoothly into the already-loaded site, is skipped for `prefers-reduced-motion`, never blocks the site if autoplay or loading fails, and plays once per browser session. The guide line (`animations/GuideLine.jsx`) is an SVG path whose `stroke-dashoffset` is scrubbed by GSAP ScrollTrigger across the page scroll, so it draws as you scroll down and un-draws when you scroll up.
 
 ## Local setup
 
@@ -73,4 +73,6 @@ Security: bcrypt (cost 12) password hashes in an `admins` table, created only th
 
 The service builds the React app and Express serves it together with the API, so cookies are same-site. If you host the frontend separately, set `VITE_API_URL` at build time, `CLIENT_ORIGIN` to the frontend URL, and `COOKIE_SAMESITE=none` (HTTPS required).
 
-Optional build-time variables for the footer icons: `VITE_YOUTUBE_URL`, `VITE_INSTAGRAM_URL`, `VITE_DISCORD_URL` (they default to each platform's home page until you set your real profiles).
+Footer contacts (Instagram, WhatsApp, email) are set in `frontend/src/sections/Footer.jsx`.
+
+**Visitor counter:** each browser session sends one anonymous `POST /api/visit` (no IP or personal data stored, bots ignored). The admin dashboard shows today / last 7 days / all-time. Behind Vercel + Render set `TRUST_PROXY=2`.

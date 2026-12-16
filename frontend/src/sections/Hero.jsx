@@ -55,8 +55,8 @@ export default function Hero() {
         <img
           src={heroImg}
           alt="REDCAT dashboard on a laptop next to the customer ordering app on a phone"
-          width="1484" height="984" fetchPriority="high" decoding="async"
-          style={{ width: '100%', height: 'auto', display: 'block', filter: 'drop-shadow(0 14px 22px rgba(110,10,25,.22))' }}
+          width="1481" height="958" fetchPriority="high" decoding="async"
+          style={{ width: '100%', height: 'auto', display: 'block' }}
         />
       </RevealAbs>
 

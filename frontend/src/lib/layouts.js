@@ -45,8 +45,22 @@ export const desktop = {
     before: { x: 12, y: 8, w: 60, h: 22, fs: 11.5 }, after: { x: 132, y: 8, w: 58, h: 22, fs: 11.5 }, knob: 28,
   },
   footer: {
-    word: { x: 492, y: 120, w: 413, fs: 96 }, copy: { x: 55, y: 224, fs: 12 }, social: { x: 800, y: 230, s: 19, gap: 26 },
+    word: { x: 492, y: 120, w: 413, fs: 96 }, copy: { x: 55, y: 224, fs: 12 },
+    contact: { x: 492, y: 228, fs: 11.5, icon: 15, gap: 20, column: false },
   },
+  decor: [
+    { k: 'cloud', x: 835, y: -8, w: 150, o: 0.8, dur: 9 },
+    { k: 'cloud', x: -75, y: 380, w: 140, o: 0.5, dur: 10, dly: -3 },
+    { k: 'cloud', x: 640, y: 440, w: 170, o: 0.5, dur: 11, dly: -5 },
+    { k: 'cloud', x: 520, y: 660, w: 150, o: 0.45, dur: 9, dly: -2 },
+    { k: 'blob', x: 886, y: 468, w: 52, dur: 7, amp: 9, rot: -8 },
+    { k: 'blob', x: -2, y: 676, w: 36, dur: 8.5, amp: 7, rot: 12, dly: -2, flip: true },
+    { k: 's1', x: 640, y: 304, w: 22, dur: 6, amp: 7 },
+    { k: 's2', x: 190, y: 296, w: 19, dur: 7, amp: 6, dly: -2 },
+    { k: 's3', x: 598, y: 498, w: 14, dur: 5.5, amp: 5, dly: -1 },
+    { k: 's4', x: 204, y: 690, w: 12, dur: 6.5, amp: 5, dly: -3 },
+    { k: 's5', x: 531, y: 712, w: 10, dur: 5, amp: 4, dly: -4 },
+  ],
   line: 'M 372,214 C 338,240 350,274 394,281 C 480,296 640,302 790,284 C 835,276 790,296 725,300 C 690,310 694,360 690,400 C 688,450 650,490 560,487 C 470,484 380,494 300,484 C 250,478 236,522 244,562 C 250,612 262,664 330,690 C 420,714 540,718 600,702 C 650,692 545,716 536,760 C 530,800 540,840 536,890',
   blobs: [
     { x: 140, y: 40, w: 880, h: 560, c: '#fcd2d0', o: 0.95, b: 34 },
@@ -59,7 +73,7 @@ export const desktop = {
 };
 
 export const mobile = {
-  name: 'mobile', W: 266, H: 1002, footerTop: 992, footerH: 145,
+  name: 'mobile', W: 266, H: 1002, footerTop: 992, footerH: 165,
   logo: { x: 114, y: 17, w: 39 }, wordmark: null,
   h1: { x: 12, y: 60, fs: 27 }, sub: { x: 12, y: 119, fs: 11 },
   btn: { x: 10, y: 161, w: 118, h: 30, fs: 11 },
@@ -97,8 +111,22 @@ export const mobile = {
     before: { x: 6, y: 5, w: 32, h: 12, fs: 6 }, after: { x: 62, y: 5, w: 30, h: 12, fs: 6 }, knob: 14,
   },
   footer: {
-    word: { x: 48, y: 52, w: 180, fs: 40 }, copy: { x: 29, y: 111, fs: 7.6 }, social: { x: 170, y: 106, s: 16, gap: 12 },
+    word: { x: 48, y: 50, w: 180, fs: 40 }, copy: { x: 68, y: 153, fs: 7.6 },
+    contact: { x: 60, y: 92, fs: 9, icon: 12, gap: 5, column: true },
   },
+  decor: [
+    { k: 'cloud', x: 190, y: 4, w: 70, o: 0.9, dur: 9 },
+    { k: 'cloud', x: 205, y: 288, w: 62, o: 0.5, dur: 10, dly: -3 },
+    { k: 'cloud', x: 175, y: 650, w: 80, o: 0.4, dur: 11, dly: -4 },
+    { k: 'cloud', x: 208, y: 530, w: 60, o: 0.45, dur: 9, dly: -2 },
+    { k: 'blob', x: 228, y: 24, w: 24, dur: 7, amp: 5, rot: -8 },
+    { k: 'blob', x: 232, y: 772, w: 20, dur: 8, amp: 4, rot: 10, flip: true },
+    { k: 's1', x: 20, y: 204, w: 11, dur: 6, amp: 4 },
+    { k: 's2', x: 132, y: 295, w: 8, dur: 7, amp: 3, dly: -2 },
+    { k: 's3', x: 4, y: 506, w: 7, dur: 5.5, amp: 3, dly: -1 },
+    { k: 's4', x: 128, y: 633, w: 6, dur: 6.5, amp: 3, dly: -3 },
+    { k: 's5', x: 244, y: 520, w: 6, dur: 5, amp: 3, dly: -4 },
+  ],
   line: 'M 70,214 C 40,236 46,262 86,268 C 150,278 210,264 246,246 C 266,238 252,288 200,298 C 160,306 152,330 154,360 C 156,395 148,410 150,440 C 152,480 140,500 142,528 C 144,570 146,610 160,632 C 200,642 262,628 262,670 C 264,720 262,770 262,830 C 262,900 264,950 262,990',
   blobs: [
     { x: -20, y: 20, w: 330, h: 230, c: '#fcd2d0', o: 0.95, b: 22 },

@@ -18,6 +18,7 @@ function installApi({ loggedIn = true } = {}) {
       return res(401, { error: { message: 'Invalid email or password.' } });
     }
     if (path === '/admin/logout') { session = false; return res(200, { ok: true }); }
+    if (path.startsWith('/admin/stats')) return res(200, { visits: { total: 1234, today: 56, last7: 789 } });
     if (path.startsWith('/admin/messages?')) {
       const status = new URL(url, 'http://x').searchParams.get('status');
       const items = db.filter((m) => status === 'all' || (status === 'read') === m.is_read);
@@ -60,6 +61,15 @@ describe('AdminPage', () => {
     expect(screen.getByTestId('stat-unread')).toHaveTextContent('1');
     expect(screen.getByText('Omar')).toBeInTheDocument();
     expect(screen.getByText('Sara')).toBeInTheDocument();
+  });
+
+  it('shows the visitor counters', async () => {
+    const api = installApi();
+    render(<AdminPage />);
+    expect(await screen.findByTestId('visits-today')).toHaveTextContent('56');
+    expect(screen.getByTestId('visits-last7')).toHaveTextContent('789');
+    expect(screen.getByTestId('visits-total')).toHaveTextContent(/1,?234/);
+    expect(api.mock.calls.some(([u]) => /\/admin\/stats\?tz=-?\d+/.test(u))).toBe(true); // sends the admin's time zone
   });
 
   it('opening an unread message marks it read; it can be marked unread again', async () => {

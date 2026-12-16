@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useMediaQuery } from '../hooks/useMediaQuery.js';
 import { desktop, mobile } from '../lib/layouts.js';
 import { LayoutContext, px } from '../components/Layout.jsx';
@@ -9,6 +9,8 @@ import { TableOrdering, HomeOrdering, CentralDashboard, MenuControl } from '../s
 import Contact from '../sections/Contact.jsx';
 import BeforeAfter from '../sections/BeforeAfter.jsx';
 import Footer from '../sections/Footer.jsx';
+import Decor from '../components/Decor.jsx';
+import { trackVisit } from '../lib/visit.js';
 
 export const DESKTOP_QUERY = '(min-width: 900px)';
 
@@ -17,6 +19,7 @@ export default function HomePage() {
   const L = isDesktop ? desktop : mobile;
   const compRef = useRef(null);
   const mainRef = useRef(null);
+  useEffect(() => { trackVisit(); }, []);
 
   return (
     <LayoutContext.Provider value={L}>
@@ -36,7 +39,9 @@ export default function HomePage() {
         >
           <div ref={mainRef} className="absolute left-0 top-0 w-full" style={{ height: px(L.H) }} aria-hidden="true" />
           <Backdrop />
+          <Decor layer="clouds" />
           <GuideLine triggerRef={mainRef} />
+          <Decor layer="shapes" />
           <Header />
           <Hero />
           <TableOrdering />

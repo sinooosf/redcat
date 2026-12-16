@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import HomePage from '../pages/HomePage.jsx';
 import { mockMatchMedia } from './setup.js';
 
-beforeEach(() => mockMatchMedia(() => false));
+beforeEach(() => { sessionStorage.clear(); mockMatchMedia(() => false); });
 
 describe('HomePage', () => {
   it('renders every section of the design', () => {
@@ -18,7 +18,7 @@ describe('HomePage', () => {
       expect(screen.getByRole('heading', { name: t })).toBeInTheDocument();
     }
     for (const f of ['Call Waiter', 'Chatbot', 'Edit Menu', 'Live Updates']) expect(screen.getByText(f)).toBeInTheDocument();
-    expect(screen.getByText('© 2025 REDCAT. All rights reserved.')).toBeInTheDocument();
+    expect(screen.getByText('© 2027 REDCAT. All rights reserved.')).toBeInTheDocument();
     expect(screen.getByRole('form', { name: /contact redcat/i })).toBeInTheDocument();
   });
 
@@ -47,6 +47,32 @@ describe('HomePage', () => {
     await userEvent.click(screen.getByRole('button', { name: /discover how/i }));
     expect(spy).toHaveBeenCalled();
     expect(spy.mock.contexts[0].id).toBe('table-ordering');
+  });
+
+  it('shows the contact details in the footer instead of social icons', () => {
+    render(<HomePage />);
+    expect(screen.getByRole('link', { name: /instagram: redcat_3345/i })).toHaveAttribute('href', 'https://www.instagram.com/redcat_3345');
+    expect(screen.getByRole('link', { name: /whatsapp: 0559250196/i })).toHaveAttribute('href', 'tel:0559250196');
+    expect(screen.getByRole('link', { name: /email: sinooosf@gmail.com/i })).toHaveAttribute('href', 'mailto:sinooosf@gmail.com');
+    expect(screen.queryByRole('link', { name: /youtube|discord/i })).not.toBeInTheDocument();
+  });
+
+  it('counts the visit once per browser session', () => {
+    globalThis.fetch.mockClear();
+    const { unmount } = render(<HomePage />);
+    const pings = () => globalThis.fetch.mock.calls.filter(([url]) => url === '/api/visit');
+    expect(pings()).toHaveLength(1);
+    expect(pings()[0][1].method).toBe('POST');
+    unmount();
+    render(<HomePage />);
+    expect(pings()).toHaveLength(1); // same session: not counted again
+  });
+
+  it('renders floating decoration that is hidden from screen readers', () => {
+    const { container } = render(<HomePage />);
+    const decor = container.querySelectorAll('img.decor-float, img.decor-drift');
+    expect(decor.length).toBeGreaterThan(5);
+    decor.forEach((img) => { expect(img).toHaveAttribute('alt', ''); expect(img.closest('[aria-hidden=true]')).toBeTruthy(); });
   });
 
   it('renders the guide line SVG with a path', () => {

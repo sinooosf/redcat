@@ -29,7 +29,6 @@
   --color-blush: var(--redcat-blush);
 }
 
-html { scroll-behavior: smooth; }
 body {
   margin: 0;
   font-family: var(--font-sans);
@@ -72,7 +71,20 @@ body {
 
 :focus-visible { outline: 2px solid var(--redcat-red); outline-offset: 3px; }
 
+/* floating decoration: transform-only animations, no layout or paint cost */
+.decor-float { animation: decor-float var(--dur, 8s) ease-in-out var(--dly, 0s) infinite; will-change: transform; }
+.decor-drift { animation: decor-drift calc(var(--dur, 8s) * 2.2) ease-in-out var(--dly, 0s) infinite; will-change: transform; }
+@keyframes decor-float {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(var(--rot0, 0deg)); }
+  50% { transform: translate3d(0, calc(var(--u) * var(--amp, 8) * -1), 0) rotate(calc(var(--rot0, 0deg) + 7deg)); }
+}
+@keyframes decor-drift {
+  0%, 100% { transform: translate3d(calc(var(--u) * -12), 0, 0); }
+  50% { transform: translate3d(calc(var(--u) * 12), calc(var(--u) * -3), 0); }
+}
+/* the footer waves only move while they are on screen */
+.waves-idle .wave-drift, .waves-idle .wave-drift-slow { animation-play-state: paused; }
+
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .wave-drift, .wave-drift-slow { animation: none; }
+  .wave-drift, .wave-drift-slow, .decor-float, .decor-drift { animation: none; }
 }

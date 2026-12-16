@@ -11,7 +11,7 @@ export default function Backdrop() {
           style={{
             position: 'absolute', left: px(b.x), top: px(b.y), width: px(b.w), height: px(b.h),
             background: `radial-gradient(closest-side, ${b.c} 55%, transparent 100%)`,
-            opacity: b.o, filter: `blur(${b.b ? `calc(var(--u) * ${b.b})` : 0})`, borderRadius: '50%',
+            opacity: b.o, borderRadius: '50%',
           }}
         />
       ))}

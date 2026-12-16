@@ -1,4 +1,6 @@
-import { YoutubeLogo, InstagramLogo, DiscordLogo } from '@phosphor-icons/react';
+import { useRef } from 'react';
+import { useInView } from 'framer-motion';
+import { InstagramLogo, WhatsappLogo, EnvelopeSimple } from '@phosphor-icons/react';
 import { useLayout, px, Abs } from '../components/Layout.jsx';
 import logo from '../assets/logo.png';
 
@@ -14,32 +16,35 @@ const WAVES = {
     ],
   },
   mobile: {
-    vb: '0 0 266 145',
+    vb: '0 0 266 165',
     layers: [
-      ['M0,6 C60,-2 120,14 180,6 S240,-2 266,4 L266,145 L0,145 Z', '#fde4e2', 'wave-drift'],
-      ['M0,18 C50,8 110,26 170,16 S236,6 266,12 L266,145 L0,145 Z', '#fbcdcc', 'wave-drift-slow'],
-      ['M0,31 C46,22 100,38 160,28 S232,20 266,22 L266,145 L0,145 Z', '#f3a2a8', 'wave-drift'],
-      ['M0,42 C40,30 90,28 130,38 C170,48 220,36 266,26 L266,145 L0,145 Z', 'url(#burg)', ''],
+      ['M0,6 C60,-2 120,14 180,6 S240,-2 266,4 L266,165 L0,165 Z', '#fde4e2', 'wave-drift'],
+      ['M0,18 C50,8 110,26 170,16 S236,6 266,12 L266,165 L0,165 Z', '#fbcdcc', 'wave-drift-slow'],
+      ['M0,31 C46,22 100,38 160,28 S232,20 266,22 L266,165 L0,165 Z', '#f3a2a8', 'wave-drift'],
+      ['M0,42 C40,30 90,28 130,38 C170,48 220,36 266,26 L266,165 L0,165 Z', 'url(#burg)', ''],
     ],
   },
 };
 
-const SOCIAL = [
-  { label: 'YouTube', Icon: YoutubeLogo, href: import.meta.env.VITE_YOUTUBE_URL || 'https://www.youtube.com' },
-  { label: 'Instagram', Icon: InstagramLogo, href: import.meta.env.VITE_INSTAGRAM_URL || 'https://www.instagram.com' },
-  { label: 'Discord', Icon: DiscordLogo, href: import.meta.env.VITE_DISCORD_URL || 'https://discord.com' },
+const CONTACTS = [
+  { label: 'Instagram', text: 'redcat_3345', Icon: InstagramLogo, href: 'https://www.instagram.com/redcat_3345' },
+  // tel: link until we know the country code (a wa.me link needs the international number)
+  { label: 'WhatsApp', text: '0559250196', Icon: WhatsappLogo, href: 'tel:0559250196' },
+  { label: 'Email', text: 'sinooosf@gmail.com', Icon: EnvelopeSimple, href: 'mailto:sinooosf@gmail.com' },
 ];
 
 export default function Footer() {
   const L = useLayout();
   const f = L.footer;
   const w = WAVES[L.name];
+  const ref = useRef(null);
+  const inView = useInView(ref, { margin: '120px' });
   return (
-    <footer>
+    <footer ref={ref}>
       {/* edge-to-edge waves */}
       <svg
         aria-hidden="true" viewBox={w.vb} preserveAspectRatio="none"
-        className="pointer-events-none absolute"
+        className={`pointer-events-none absolute ${inView ? '' : 'waves-idle'}`}
         style={{ left: 'calc(50% - 50vw)', width: '100vw', top: px(L.footerTop), height: px(L.footerH), zIndex: 2 }}
       >
         <defs>
@@ -65,16 +70,23 @@ export default function Footer() {
       </Abs>
 
       <Abs r={{ x: f.copy.x, y: L.footerTop + f.copy.y, fs: f.copy.fs }} className="m-0 whitespace-nowrap font-medium" style={{ zIndex: 4, color: '#f3dcd9' }}>
-        <p className="m-0">© 2025 REDCAT. All rights reserved.</p>
+        <p className="m-0">© 2027 REDCAT. All rights reserved.</p>
       </Abs>
 
-      <Abs r={{ x: f.social.x, y: L.footerTop + f.social.y }} className="flex" style={{ zIndex: 4, gap: px(f.social.gap) }}>
-        {SOCIAL.map(({ label, Icon, href }) => (
-          <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={`REDCAT on ${label}`}
-            className="text-white transition-transform duration-200 hover:-translate-y-0.5">
-            <Icon weight="fill" style={{ width: px(f.social.s), height: px(f.social.s), display: 'block' }} />
-          </a>
-        ))}
+      <Abs r={{ x: f.contact.x, y: L.footerTop + f.contact.y }} style={{ zIndex: 4 }}>
+        <ul className="m-0 flex list-none p-0" style={{ flexDirection: f.contact.column ? 'column' : 'row', gap: px(f.contact.gap), fontSize: px(f.contact.fs) }}>
+          {CONTACTS.map(({ label, text, Icon, href }) => (
+            <li key={label}>
+              <a href={href} {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                aria-label={`${label}: ${text}`}
+                className="flex items-center font-semibold text-white no-underline transition-transform duration-200 hover:-translate-y-0.5"
+                style={{ gap: px(f.contact.icon * 0.4), whiteSpace: 'nowrap' }}>
+                <Icon weight="fill" style={{ width: px(f.contact.icon), height: px(f.contact.icon), flexShrink: 0 }} aria-hidden="true" />
+                {text}
+              </a>
+            </li>
+          ))}
+        </ul>
       </Abs>
     </footer>
   );

@@ -68,7 +68,6 @@ export function HomeOrdering() {
 
 export function CentralDashboard() {
   const { dash: t } = useLayout();
-  const shadow = 'drop-shadow(0 16px 26px rgba(110,10,25,.28))';
   return (
     <section aria-label="Central dashboard">
       <Chip r={t.chip} n="03">Central Dashboard</Chip>
@@ -83,7 +82,7 @@ export function CentralDashboard() {
       ) : (
         <RevealAbs r={{ x: t.media.x, y: t.media.y, w: t.media.w }} delay={0.1} style={{ zIndex: 4 }}>
           <img src={dashImg} alt="The REDCAT dashboard showing all orders in real time" width="1482" height="957" loading="lazy" decoding="async"
-            style={{ width: '100%', height: 'auto', display: 'block', filter: shadow }} />
+            style={{ width: '100%', height: 'auto', display: 'block' }} />
         </RevealAbs>
       )}
     </section>
