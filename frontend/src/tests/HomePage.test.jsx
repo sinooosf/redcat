@@ -52,7 +52,7 @@ describe('HomePage', () => {
   it('shows the contact details in the footer instead of social icons', () => {
     render(<HomePage />);
     expect(screen.getByRole('link', { name: /instagram: redcat_3345/i })).toHaveAttribute('href', 'https://www.instagram.com/redcat_3345');
-    expect(screen.getByRole('link', { name: /whatsapp: 0559250196/i })).toHaveAttribute('href', 'tel:0559250196');
+    expect(screen.getByRole('link', { name: /whatsapp: 0559250196/i })).toHaveAttribute('href', 'https://wa.me/213559250196');
     expect(screen.getByRole('link', { name: /email: sinooosf@gmail.com/i })).toHaveAttribute('href', 'mailto:sinooosf@gmail.com');
     expect(screen.queryByRole('link', { name: /youtube|discord/i })).not.toBeInTheDocument();
   });

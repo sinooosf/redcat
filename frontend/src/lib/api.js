@@ -23,7 +23,7 @@ export async function api(path, { method = 'GET', body } = {}) {
   if (res.status === 204) return null;
   let data = null;
   try { data = await res.json(); } catch { /* non-JSON error page */ }
-  if (!res.ok) throw new ApiError(data?.error?.message || 'Something went wrong. Please try again.', res.status, data?.error?.fields);
+  if (!res.ok) throw new ApiError(data?.error?.message || `Something went wrong. Please try again. (error ${res.status})`, res.status, data?.error?.fields);
   return data;
 }
 

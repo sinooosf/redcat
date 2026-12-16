@@ -28,8 +28,8 @@ const WAVES = {
 
 const CONTACTS = [
   { label: 'Instagram', text: 'redcat_3345', Icon: InstagramLogo, href: 'https://www.instagram.com/redcat_3345' },
-  // tel: link until we know the country code (a wa.me link needs the international number)
-  { label: 'WhatsApp', text: '0559250196', Icon: WhatsappLogo, href: 'tel:0559250196' },
+  // Algeria +213, leading 0 dropped
+  { label: 'WhatsApp', text: '0559250196', Icon: WhatsappLogo, href: 'https://wa.me/213559250196' },
   { label: 'Email', text: 'sinooosf@gmail.com', Icon: EnvelopeSimple, href: 'mailto:sinooosf@gmail.com' },
 ];
 
