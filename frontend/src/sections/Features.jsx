@@ -1,125 +1,60 @@
-import { Phone, ChatCircleDots, ForkKnife, Bell } from '@phosphor-icons/react';
-import { useLayout, px, Abs, RevealAbs } from '../components/Layout.jsx';
-import Chip from '../components/Chip.jsx';
-import tableImg from '../assets/table-qr.webp';
-import homeImg from '../assets/home-ordering.webp';
-import dashImg from '../assets/dashboard.webp';
+import { useEffect, useRef } from 'react';
+import t from '../content.js';
+import FeatureView from '../components/FeatureView.jsx';
 
-function Copy({ r, delay = 0, children }) {
-  return <RevealAbs r={r} delay={delay} style={{ zIndex: 5 }}>{children}</RevealAbs>;
+const SKINS = [
+  'bg-white text-ink', 'bg-burgundy text-canvas', 'bg-blush text-ink', 'bg-red-deep text-white',
+];
+const clamp = (n) => Math.min(1, Math.max(0, n));
+
+/** Tells each card how far the next one covers it (0 to 1). Only reads the scroll, never controls it. */
+function useCovered(listRef) {
+  useEffect(() => {
+    const items = [...listRef.current.children];
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const box = listRef.current.getBoundingClientRect();
+      if (box.bottom < -200 || box.top > window.innerHeight + 200) return;
+      const rects = items.map((el) => el.getBoundingClientRect());
+      items.forEach((el, i) => {
+        const next = rects[i + 1];
+        const covered = next ? clamp(1 - (next.top - rects[i].top - 16) / rects[i].height) : 0;
+        el.style.setProperty('--covered', covered.toFixed(3));
+      });
+    };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    update();
+    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); cancelAnimationFrame(frame); };
+  }, [listRef]);
 }
 
-function Title({ lines, r }) {
+export default function Features() {
+  const list = useRef(null);
+  useCovered(list);
+  const f = t.features;
   return (
-    <Copy r={{ x: r.x, y: r.y, fs: r.fs }} delay={0.06}>
-      <h2 className="m-0 whitespace-nowrap font-extrabold text-wine" style={{ lineHeight: 1.04, letterSpacing: '-0.01em' }}>
-        {lines.map((l, i) => <span key={i} className="block">{l}</span>)}
-      </h2>
-    </Copy>
-  );
-}
-
-function Desc({ lines, r }) {
-  return (
-    <Copy r={{ x: r.x, y: r.y, fs: r.fs }} delay={0.12}>
-      <p className="m-0 whitespace-nowrap font-medium" style={{ lineHeight: 1.3, color: r.dark ? '#2e1a1e' : 'var(--redcat-muted)' }}>
-        {lines.map((l, i) => <span key={i} className="block">{l}</span>)}
-      </p>
-    </Copy>
-  );
-}
-
-function Photo({ r, src, alt, w, h, pos = 'center', fit = 'cover', bg }) {
-  return (
-    <RevealAbs
-      r={{ x: r.x, y: r.y, w: r.w, h: r.h }} delay={0.1}
-      style={{ zIndex: 4, borderRadius: px(r.r), overflow: 'hidden', boxShadow: '0 14px 34px rgba(242,13,46,.16)', background: bg }}
-    >
-      <img src={src} alt={alt} width={w} height={h} loading="lazy" decoding="async"
-        style={{ width: '100%', height: '100%', objectFit: fit, objectPosition: pos, display: 'block' }} />
-    </RevealAbs>
-  );
-}
-
-export function TableOrdering() {
-  const { table: t } = useLayout();
-  return (
-    <section aria-label="Table ordering">
-      <Abs r={{ x: 0, y: t.chip.y - 14, w: 1, h: 1 }} id="table-ordering" aria-hidden="true" />
-      <Chip r={t.chip} n="01">Table Ordering</Chip>
-      <Title r={t.title} lines={['Scan. Order. Done.']} />
-      <Desc r={t.desc} lines={['A simple QR code for', 'your customers.']} />
-      <Photo r={t.media} src={tableImg} w={1536} h={878} alt="A REDCAT table stand with a QR code while a customer scans it with their phone" pos="center bottom" fit="contain" bg="linear-gradient(180deg,#f6e6da 0%,#f1d7c5 62%,#b07048 100%)" />
-    </section>
-  );
-}
-
-export function HomeOrdering() {
-  const { home: t } = useLayout();
-  return (
-    <section aria-label="Home ordering">
-      <Chip r={t.chip} n="02">Home Ordering</Chip>
-      <Title r={t.title} lines={['Order from', 'anywhere.']} />
-      <Desc r={t.desc} lines={['A beautiful online menu', 'for your customers.']} />
-      <Photo r={t.media} src={homeImg} w={1415} h={1099} alt="A customer ordering a burger from the REDCAT online menu on her phone at home" pos="40% 50%" />
-    </section>
-  );
-}
-
-export function CentralDashboard() {
-  const { dash: t } = useLayout();
-  return (
-    <section aria-label="Central dashboard">
-      <Chip r={t.chip} n="03">Central Dashboard</Chip>
-      <Title r={t.title} lines={['All orders.', 'In one place.']} />
-      <Desc r={t.desc} lines={['Receive and manage', 'orders in real time.']} />
-      {t.media.h ? (
-        <RevealAbs r={{ x: t.media.x, y: t.media.y, w: t.media.w, h: t.media.h }} delay={0.1}
-          style={{ zIndex: 4, borderRadius: px(t.media.r), overflow: 'hidden', background: '#1a1213', boxShadow: '0 14px 30px rgba(110,10,25,.3)' }}>
-          <img src={dashImg} alt="The REDCAT dashboard showing all orders in real time" width="1482" height="957" loading="lazy" decoding="async"
-            style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '38% 40%', display: 'block' }} />
-        </RevealAbs>
-      ) : (
-        <RevealAbs r={{ x: t.media.x, y: t.media.y, w: t.media.w }} delay={0.1} style={{ zIndex: 4 }}>
-          <img src={dashImg} alt="The REDCAT dashboard showing all orders in real time" width="1482" height="957" loading="lazy" decoding="async"
-            style={{ width: '100%', height: 'auto', display: 'block' }} />
-        </RevealAbs>
-      )}
-    </section>
-  );
-}
-
-const CARDS = {
-  call: { label: 'Call Waiter', Icon: Phone, bg: 'linear-gradient(150deg,#fde8e6,#fbd2d1)', color: '#e8112d' },
-  chat: { label: 'Chatbot', Icon: ChatCircleDots, bg: 'linear-gradient(150deg,#efe9fb,#e2d8f6)', color: '#6b46c1' },
-  edit: { label: 'Edit Menu', Icon: ForkKnife, bg: 'linear-gradient(150deg,#fdece4,#fbdccf)', color: '#e8112d' },
-  live: { label: 'Live Updates', Icon: Bell, bg: 'linear-gradient(150deg,#ece4f8,#dfd3f3)', color: '#6b46c1' },
-};
-
-export function MenuControl() {
-  const { menu: t } = useLayout();
-  return (
-    <section aria-label="Menu control">
-      <Chip r={t.chip} n="04">Menu Control</Chip>
-      <Title r={t.title} lines={['Everything', 'you need.']} />
-      <Desc r={t.desc} lines={['Smart tools to run', 'your restaurant better.']} />
-      <ul className="m-0 list-none p-0">
-        {t.cards.map((c, i) => {
-          const { label, Icon, bg, color } = CARDS[c.key];
-          return (
-            <RevealAbs
-              key={c.key} r={c} delay={0.08 + i * 0.07} as="li" whileHover={{ y: -4 }}
-              className="flex flex-col items-center justify-center font-bold text-wine"
-              style={{
-                zIndex: 5, borderRadius: px(10), background: bg, gap: px(t.iconPx * 0.22), fontSize: px(t.cardFs),
-                boxShadow: '0 10px 24px rgba(242,13,46,.12), inset 0 1px 0 rgba(255,255,255,.85)', textAlign: 'center', lineHeight: 1.1,
-              }}
-            >
-              <Icon weight="fill" style={{ width: px(t.iconPx), height: px(t.iconPx), color }} aria-hidden="true" />
-              <span>{label}</span>
-            </RevealAbs>
-          );
-        })}
+    <section id="features" className="wrap pb-20 md:pb-28">
+      <h2 className="display h2 mb-9 mt-0 max-w-[15em] text-wine md:mb-12">{f.title}</h2>
+      <ul ref={list} className="stack m-0 list-none p-0">
+        {f.items.map((item, i) => (
+          <li key={item.id} className="stack-item" style={{ '--i': i }}>
+            <article className={`stack-card relative grid grid-rows-[auto_1fr] gap-4 overflow-hidden rounded-[32px] p-5 shadow-[0_-6px_24px_rgba(94,14,25,.1)] md:grid-cols-2 md:grid-rows-1 md:items-center md:gap-10 md:rounded-[44px] md:p-12 ${SKINS[i % SKINS.length]}`}>
+              <div>
+                <h3 className={`display m-0 text-[1.45rem] leading-[1.08] md:text-[2.5rem] ${i % 2 ? '' : 'text-wine'}`}>{item.title}</h3>
+                <p className="mb-0 mt-2 max-w-[28em] leading-snug md:mt-4 md:text-[1.15rem] md:leading-relaxed">{item.text}</p>
+              </div>
+              <figure className="m-0 flex min-h-0 flex-col items-center justify-center gap-2">
+                {item.image
+                  ? <img src={item.image} alt={item.title} loading="lazy" className="max-h-full min-h-0 w-auto max-w-full rounded-2xl object-contain" />
+                  : <><FeatureView id={item.id} /><figcaption className="text-xs font-semibold">{f.example}</figcaption></>}
+              </figure>
+              <div aria-hidden="true" className="stack-dim pointer-events-none absolute inset-0 bg-wine opacity-0" />
+            </article>
+          </li>
+        ))}
       </ul>
     </section>
   );

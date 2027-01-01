@@ -51,13 +51,13 @@ describe('AdminPage', () => {
     await user.clear(screen.getByLabelText('Password'));
     await user.type(screen.getByLabelText('Password'), 'good-password-1');
     await user.click(screen.getByRole('button', { name: /sign in/i }));
-    expect(await screen.findByTestId('stat-total')).toHaveTextContent('2');
+    await waitFor(() => expect(screen.getByTestId('stat-total')).toHaveTextContent('2'));
   });
 
   it('shows total and unread counts and the messages', async () => {
     installApi();
     render(<AdminPage />);
-    expect(await screen.findByTestId('stat-total')).toHaveTextContent('2');
+    await waitFor(() => expect(screen.getByTestId('stat-total')).toHaveTextContent('2'));
     expect(screen.getByTestId('stat-unread')).toHaveTextContent('1');
     expect(screen.getByText('Omar')).toBeInTheDocument();
     expect(screen.getByText('Sara')).toBeInTheDocument();

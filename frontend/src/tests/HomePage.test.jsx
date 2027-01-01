@@ -1,89 +1,120 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import HomePage from '../pages/HomePage.jsx';
-import { mockMatchMedia } from './setup.js';
+import Offers from '../sections/Offers.jsx';
+import Video from '../sections/Video.jsx';
+import { Reviews } from '../sections/Founding.jsx';
+import { ASK_ME } from '../content.js';
 
-beforeEach(() => { sessionStorage.clear(); mockMatchMedia(() => false); });
+beforeEach(() => sessionStorage.clear());
 
 describe('HomePage', () => {
-  it('renders every section of the design', () => {
-    mockMatchMedia((q) => q.includes('min-width: 900px'));
-    render(<HomePage />);
-    expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
-    for (const name of ['Table Ordering', 'Home Ordering', 'Central Dashboard', 'Menu Control', 'Get in Touch', 'Before & After']) {
-      expect(screen.getByText(name)).toBeInTheDocument();
-    }
-    for (const t of ['Scan. Order. Done.', /Order from\s*anywhere\./, /All orders\.\s*In one place\./, /Everything\s*you need\./, /From chaos\s*to control\./]) {
-      expect(screen.getByRole('heading', { name: t })).toBeInTheDocument();
-    }
-    for (const f of ['Call Waiter', 'Chatbot', 'Edit Menu', 'Live Updates']) expect(screen.getByText(f)).toBeInTheDocument();
-    expect(screen.getByText('© 2027 REDCAT. All rights reserved.')).toBeInTheDocument();
-    expect(screen.getByRole('form', { name: /contact redcat/i })).toBeInTheDocument();
-  });
-
-  it('switches to the separate mobile composition below 900px', () => {
-    mockMatchMedia(() => false);
+  it('shows the headline and never shows a missing value to visitors', () => {
     const { container } = render(<HomePage />);
-    expect(container.querySelector('.comp--mobile')).toBeInTheDocument();
-    expect(container.querySelector('.comp--desktop')).not.toBeInTheDocument();
-    expect(screen.queryByText('Live Orders')).not.toBeInTheDocument(); // floating cards exist only in the desktop design
-    expect(screen.getByText('Call Waiter')).toBeInTheDocument(); // but no section is removed on mobile
-    expect(screen.getByRole('heading', { name: /From chaos/ })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Two channels.One kitchen.');
+    expect(container).not.toHaveTextContent(ASK_ME);
+    expect(screen.queryByText('How long does setup take?')).not.toBeInTheDocument();
   });
 
-  it('desktop layout has the floating hero cards', () => {
-    mockMatchMedia((q) => q.includes('min-width: 900px'));
+  it('does not mention the printed kitchen ticket, which is not offered', () => {
     const { container } = render(<HomePage />);
-    expect(container.querySelector('.comp--desktop')).toBeInTheDocument();
-    for (const t of ['Live Orders', 'Sales Reports', 'Menu Editor']) expect(screen.getByText(t)).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/printed (kitchen )?ticket/i);
   });
 
-  it('“Discover How” scrolls to the first content section', async () => {
-    mockMatchMedia((q) => q.includes('min-width: 900px'));
-    const spy = vi.fn();
-    Element.prototype.scrollIntoView = spy;
+  it('counts one anonymous visit per session', () => {
+    const spy = vi.spyOn(globalThis, 'fetch').mockResolvedValue({ ok: true });
+    render(<HomePage />).unmount();
     render(<HomePage />);
-    await userEvent.click(screen.getByRole('button', { name: /discover how/i }));
-    expect(spy).toHaveBeenCalled();
-    expect(spy.mock.contexts[0].id).toBe('table-ordering');
+    expect(spy).toHaveBeenCalledTimes(1);
   });
 
-  it('shows the contact details in the footer instead of social icons', () => {
-    render(<HomePage />);
-    expect(screen.getByRole('link', { name: /instagram: redcat_3345/i })).toHaveAttribute('href', 'https://www.instagram.com/redcat_3345');
-    expect(screen.getByRole('link', { name: /whatsapp: 0559250196/i })).toHaveAttribute('href', 'https://wa.me/213559250196');
-    expect(screen.getByRole('link', { name: /email: sinooosf@gmail.com/i })).toHaveAttribute('href', 'mailto:sinooosf@gmail.com');
-    expect(screen.queryByRole('link', { name: /youtube|discord/i })).not.toBeInTheDocument();
-  });
-
-  it('counts the visit once per browser session', () => {
-    globalThis.fetch.mockClear();
-    const { unmount } = render(<HomePage />);
-    const pings = () => globalThis.fetch.mock.calls.filter(([url]) => url === '/api/visit');
-    expect(pings()).toHaveLength(1);
-    expect(pings()[0][1].method).toBe('POST');
-    unmount();
-    render(<HomePage />);
-    expect(pings()).toHaveLength(1); // same session: not counted again
-  });
-
-  it('renders floating decoration that is hidden from screen readers', () => {
+  it('every in-page link points to a section that exists', () => {
     const { container } = render(<HomePage />);
-    const decor = container.querySelectorAll('img.decor-float, img.decor-drift');
-    expect(decor.length).toBeGreaterThan(5);
-    decor.forEach((img) => { expect(img).toHaveAttribute('alt', ''); expect(img.closest('[aria-hidden=true]')).toBeTruthy(); });
+    container.querySelectorAll('a[href^="#"]').forEach((a) => expect(container.querySelector(a.getAttribute('href'))).not.toBeNull());
   });
 
-  it('renders the guide line SVG with a path', () => {
+  it('opens and closes the mobile menu', async () => {
+    const user = userEvent.setup();
     render(<HomePage />);
-    const svg = screen.getByTestId('guide-line');
-    expect(within(svg).getByTestId ? svg.querySelector('path') : null).toBeTruthy();
-    expect(svg).toHaveAttribute('aria-hidden', 'true');
+    await user.click(screen.getByRole('button', { name: 'Open menu' }));
+    await user.click(within(screen.getByRole('navigation', { name: 'Mobile' })).getByText('Offers'));
+    expect(screen.queryByRole('navigation', { name: 'Mobile' })).not.toBeInTheDocument();
+  });
+});
+
+describe('mini demo', () => {
+  it('sends a dish to the kitchen as Table 4, then follows its status', async () => {
+    const user = userEvent.setup();
+    render(<HomePage />);
+    const kitchen = screen.getByRole('list', { name: 'Kitchen screen' });
+    expect(kitchen).toHaveTextContent('Your order will land here');
+    await user.click(screen.getByRole('button', { name: 'Order Smash burger' }));
+    expect(kitchen).toHaveTextContent('Table 4Smash burgerNew');
+    await user.click(within(kitchen).getByRole('button', { name: 'Start cooking' }));
+    expect(screen.getByText('Your order is being prepared')).toBeInTheDocument();
+    await user.click(within(kitchen).getByRole('button', { name: 'Almost ready' }));
+    expect(screen.getByText('Your order is almost ready')).toBeInTheDocument();
+    await user.click(within(kitchen).getByRole('button', { name: 'Done' }));
+    expect(kitchen).toHaveTextContent('Your order will land here');
+  });
+});
+
+describe('free demo form', () => {
+  it('explains what is missing and does not open WhatsApp', async () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue({});
+    const user = userEvent.setup();
+    render(<HomePage />);
+    await user.click(screen.getByRole('button', { name: 'Send on WhatsApp' }));
+    expect(screen.getByText('Write your restaurant’s name.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Restaurant name')).toHaveFocus();
+    expect(open).not.toHaveBeenCalled();
   });
 
-  it('has alt text on every image except decorative ones', () => {
-    const { container } = render(<HomePage />);
-    container.querySelectorAll('img').forEach((img) => expect(img.hasAttribute('alt')).toBe(true));
+  it('opens WhatsApp to the Redcat number with the message written', async () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue({});
+    const user = userEvent.setup();
+    render(<HomePage />);
+    await user.type(screen.getByLabelText('Restaurant name'), 'Chez Nous & Co');
+    await user.type(screen.getByLabelText('City'), 'Dubai');
+    await user.type(screen.getByLabelText('WhatsApp number'), '+971 50 000 0000');
+    await user.click(screen.getByRole('button', { name: 'Send on WhatsApp' }));
+    const url = new URL(open.mock.calls[0][0]);
+    expect(url.origin + url.pathname).toBe('https://wa.me/213559250196');
+    const text = url.searchParams.get('text');
+    ['Chez Nous & Co', 'Dubai', '+971 50 000 0000', 'my menu and my logo'].forEach((x) => expect(text).toContain(x));
+  });
+});
+
+describe('offers, video and reviews', () => {
+  it('shows "Get a quote" when prices are empty', () => {
+    render(<Offers />);
+    expect(screen.getAllByRole('link', { name: 'Get a quote' })).toHaveLength(6);
+  });
+
+  it('switches between USD and DZD when prices are set', async () => {
+    const user = userEvent.setup();
+    render(<Offers table={{ dineIn: { USD: { setup: 100, monthly: 0 }, DZD: { setup: 15000, monthly: null } } }} />);
+    expect(screen.getByText('$100')).toBeInTheDocument();
+    expect(screen.getByText('$0')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'DZD' }));
+    expect(screen.getByText('15,000 DZD')).toBeInTheDocument();
+  });
+
+  it('shows a placeholder without a video, and loads a video only after play', async () => {
+    const user = userEvent.setup();
+    const { container, rerender } = render(<Video />);
+    expect(screen.getByText('The video is coming soon')).toBeInTheDocument();
+    rerender(<Video source={{ src: '/demo.mp4', poster: null, captions: '/demo.vtt' }} />);
+    expect(container.querySelector('video')).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Play the video' }));
+    expect(container.querySelector('video track[kind=captions]')).not.toBeNull();
+  });
+
+  it('keeps reviews hidden until there are real ones', () => {
+    const { container, rerender } = render(<Reviews />);
+    expect(container).toBeEmptyDOMElement();
+    rerender(<Reviews items={[{ quote: 'Test quote', name: 'Test', restaurant: 'Test' }]} />);
+    expect(screen.getByText('Test quote')).toBeInTheDocument();
   });
 });

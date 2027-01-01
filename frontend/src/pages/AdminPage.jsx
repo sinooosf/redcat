@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError } from '../lib/api.js';
-import logo from '../assets/logo-256.png';
+import logo from '../assets/logo-256.webp';
 
 const FILTERS = [['all', 'All'], ['unread', 'Unread'], ['read', 'Read']];
 const fmt = (iso) => new Date(iso).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });

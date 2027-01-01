@@ -1,3 +1,4 @@
+@import "@fontsource-variable/archivo/standard.css";
 @import "@fontsource/plus-jakarta-sans/500.css";
 @import "@fontsource/plus-jakarta-sans/600.css";
 @import "@fontsource/plus-jakarta-sans/700.css";
@@ -5,86 +6,85 @@
 @import "@fontsource/montserrat/800.css";
 @import "tailwindcss";
 
+/* Redcat colors: the same values as the previous website */
 :root {
+  --redcat-canvas: #fff1ee;
+  --redcat-warm: #fff8f6;
+  --redcat-blush: #fce8e6;
   --redcat-red: #f20d2e;
   --redcat-red-deep: #d60a27;
   --redcat-wine: #5e0e19;
   --redcat-burgundy: #690f17;
   --redcat-text: #3d1118;
   --redcat-muted: #5b4c4f;
-  --redcat-warm: #fff8f6;
-  --redcat-blush: #fce8e6;
-  --redcat-pink: #fff0ed;
-  --intro-bg: #f9eee8;
-  --u: 1px; /* one design pixel; overridden by .comp */
+  --nav-h: 80px; /* space taken by the floating navbar */
+  --focus: var(--redcat-red-deep);
 }
 
 @theme {
-  --font-brand: "Montserrat", "Plus Jakarta Sans", sans-serif;
+  --font-brand: "Montserrat", sans-serif;
+  --font-display: "Archivo Variable", "Plus Jakarta Sans", sans-serif;
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-canvas: var(--redcat-canvas);
+  --color-warm: var(--redcat-warm);
+  --color-blush: var(--redcat-blush);
   --color-red-brand: var(--redcat-red);
+  --color-red-deep: var(--redcat-red-deep);
   --color-wine: var(--redcat-wine);
   --color-burgundy: var(--redcat-burgundy);
+  --color-ink: var(--redcat-text);
   --color-muted: var(--redcat-muted);
-  --color-blush: var(--redcat-blush);
 }
 
+html { scroll-padding-top: calc(var(--nav-h) + 8px); -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
   font-family: var(--font-sans);
-  background: var(--redcat-warm);
+  font-weight: 500;
+  background: var(--redcat-canvas);
   color: var(--redcat-text);
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+}
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.on-dark { --focus: var(--redcat-canvas); }
+
+.display {
+  font-family: var(--font-display);
+  font-stretch: 122%;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.h1 { font-size: clamp(2.1rem, 9.6vw, 3.5rem); }
+.h2 { font-size: clamp(1.75rem, 7vw, 2.9rem); line-height: 1.05; }
+.h3 { font-size: 1.3rem; line-height: 1.12; letter-spacing: -0.025em; }
+@media (min-width: 1024px) { .h1 { font-size: clamp(2.5rem, 4.1vw, 3.7rem); } }
+
+.wrap { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: 16px; }
+@media (min-width: 768px) { .wrap { padding-inline: 32px; } }
+
+/* Small drift, used only in the hero and the free demo section */
+.drift { animation: drift var(--dur, 5s) ease-in-out var(--dly, 0s) infinite alternate; }
+@keyframes drift { from { translate: 0 -4px; } to { translate: 0 5px; } }
+
+/* Stacking feature cards: plain sticky positioning, the scroll is never taken over */
+.stack { --card-h: min(460px, calc(100svh - var(--nav-h) - 112px - 20px)); }
+.stack-item { margin-bottom: 20px; }
+.stack-card { min-height: 400px; }
+@media (min-height: 620px) {
+  .stack-item { position: sticky; top: calc(var(--nav-h) + var(--i) * 16px); margin-bottom: 48px; }
+  .stack-item:last-child { margin-bottom: 0; }
+  .stack-card { height: var(--card-h); min-height: 0; transform-origin: 50% 0; transform: scale(calc(1 - 0.05 * var(--covered, 0))); }
+  .stack-dim { opacity: calc(0.16 * var(--covered, 0)); }
 }
 
-/* The marketing page is drawn as a composition measured in "design pixels".
-   Desktop reference = 955 units wide, mobile reference = 266 units wide. */
-.comp {
-  position: relative;
-  container-type: inline-size;
-  margin-inline: auto;
-}
-.comp--desktop { --u: calc(100cqw / 955); }
-.comp--mobile { --u: calc(100cqw / 266); }
+.ticket-in { animation: ticket-in 0.35s cubic-bezier(0.2, 1.4, 0.4, 1); }
+@keyframes ticket-in { from { scale: 0.85; } to { scale: 1; } }
 
-.field {
-  width: 100%;
-  border: 0;
-  outline: 0;
-  background: rgba(255, 255, 255, 0.72);
-  border-radius: calc(var(--u) * 7);
-  color: var(--redcat-text);
-  font: 600 calc(var(--u) * 11) var(--font-sans);
-  padding: calc(var(--u) * 6) calc(var(--u) * 8);
-  box-shadow: inset 0 0 0 1px rgba(242, 13, 46, 0.07);
-  transition: box-shadow 0.2s;
-  resize: none;
-}
-.field::placeholder { color: #5b4c4f; opacity: 0.95; }
-.field:focus-visible { box-shadow: inset 0 0 0 1.5px var(--redcat-red); background: #fff; }
-.field[aria-invalid="true"] { box-shadow: inset 0 0 0 1.5px var(--redcat-red); background: #fff5f5; }
-
-.wave-drift { animation: wave-drift 9s ease-in-out infinite alternate; }
-.wave-drift-slow { animation: wave-drift 13s ease-in-out infinite alternate-reverse; }
-@keyframes wave-drift { from { transform: translate3d(-0.6%, 0, 0); } to { transform: translate3d(0.6%, 2px, 0); } }
-
-:focus-visible { outline: 2px solid var(--redcat-red); outline-offset: 3px; }
-
-/* floating decoration: transform-only animations, no layout or paint cost */
-.decor-float { animation: decor-float var(--dur, 8s) ease-in-out var(--dly, 0s) infinite; will-change: transform; }
-.decor-drift { animation: decor-drift calc(var(--dur, 8s) * 2.2) ease-in-out var(--dly, 0s) infinite; will-change: transform; }
-@keyframes decor-float {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(var(--rot0, 0deg)); }
-  50% { transform: translate3d(0, calc(var(--u) * var(--amp, 8) * -1), 0) rotate(calc(var(--rot0, 0deg) + 7deg)); }
-}
-@keyframes decor-drift {
-  0%, 100% { transform: translate3d(calc(var(--u) * -12), 0, 0); }
-  50% { transform: translate3d(calc(var(--u) * 12), calc(var(--u) * -3), 0); }
-}
-/* the footer waves only move while they are on screen */
-.waves-idle .wave-drift, .waves-idle .wave-drift-slow { animation-play-state: paused; }
-
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 @media (prefers-reduced-motion: reduce) {
-  .wave-drift, .wave-drift-slow, .decor-float, .decor-drift { animation: none; }
+  .drift, .ticket-in { animation: none; }
+  .stack-card { transform: none; }
 }
