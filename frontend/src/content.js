@@ -1,10 +1,9 @@
 /*
-  ALL the text, prices, contacts and reviews of the website live in this file.
+  ALL the text, prices and contacts of the website live in this file.
 
   - Text between quotes can be changed freely.
-  - ASK_ME marks information that is still missing. The website never shows
-    "[ASK ME]" to visitors: it hides the line, or shows a neutral sentence.
-    Replace ASK_ME with your real text in quotes, for example: '3 days'.
+  - ASK_ME marks information that is still missing. Visitors never see it:
+    the line stays hidden until you replace ASK_ME with your text in quotes.
   - To add French later: copy the whole `en` block, name it `fr`, translate it,
     add it to `languages`, then set `language` to 'fr'.
 */
@@ -12,27 +11,17 @@
 export const ASK_ME = '[ASK ME]';
 export const isMissing = (v) => v === null || v === undefined || v === '' || String(v).includes(ASK_ME);
 
-// Shared by every language
 export const contact = {
   whatsapp: '213559250196', // international format, no + and no leading 0
-  whatsappLabel: '+213 559 250 196',
   instagram: 'redcat_3345',
   email: 'sinooosf@gmail.com',
 };
 
-// Numbers only, for example: setup: 100, monthly: 20. null shows "Get a quote".
+// Numbers only, for example: setup: 100, monthly: 20. While they are null, no price is shown.
 export const prices = {
   dineIn: { USD: { setup: null, monthly: null }, DZD: { setup: null, monthly: null } },
-  both: { USD: { setup: null, monthly: null }, DZD: { setup: null, monthly: null } },
-  complete: { USD: { setup: null, monthly: null }, DZD: { setup: null, monthly: null } },
+  online: { USD: { setup: null, monthly: null }, DZD: { setup: null, monthly: null } },
 };
-
-// Real reviews only. The section stays hidden while this list is empty.
-// Example: { quote: 'What they said', name: 'Full name', restaurant: 'Restaurant, City' }
-export const reviews = [];
-
-// Put the files in the `public` folder, then write their names here, for example '/demo.mp4'.
-export const video = { src: null, poster: null, captions: null };
 
 const en = {
   lang: 'en',
@@ -40,107 +29,146 @@ const en = {
 
   seo: {
     url: 'https://redcat-eta.vercel.app',
-    title: 'Redcat: QR table ordering and online ordering for restaurants',
-    description: 'QR table ordering and online ordering for restaurants, with every order in one dashboard. Get a free demo with your own menu.',
+    title: 'Redcat: one smarter system for your restaurant',
+    description: 'QR table ordering and online orders, managed from one kitchen dashboard. Get a free demo with your own menu.',
   },
 
   nav: {
     links: [
-      { label: 'How it works', href: '#how' },
-      { label: 'Features', href: '#features' },
-      { label: 'Offers', href: '#offers' },
-      { label: 'Contact', href: '#contact' },
+      { label: 'Features', id: 'features' },
+      { label: 'How it works', id: 'how' },
+      { label: 'Pricing', id: 'pricing' },
+      { label: 'FAQ', id: 'faq' },
     ],
-    cta: 'Get free demo',
     open: 'Open menu',
     close: 'Close menu',
   },
 
+  cta: 'Get a free demo',
+
   hero: {
-    line1: 'Two channels.',
-    line2: 'One kitchen.',
-    text: 'QR table ordering and online ordering for restaurants, with every order in one dashboard.',
-    primary: 'Get my free demo',
-    secondary: 'Watch how it works',
+    line1: 'Your restaurant.',
+    line2: 'One smarter system.',
+    text: 'QR table ordering and online orders, managed from one kitchen dashboard.',
+    secondary: 'See how it works',
   },
 
-  miniDemo: {
-    label: 'Try it: order a dish and see it arrive in the kitchen',
-    restaurant: 'Demo Bistro',
-    table: 'Table 4',
-    hint: 'Tap a dish to order it',
-    add: 'Order',
+  // The numbers inside the two dashboards are made-up examples.
+  exampleNote: 'Example data',
+  sidebar: ['Dashboard', 'Orders', 'Menu', 'Tables', 'Analytics', 'Settings'],
+  kitchen: {
+    label: 'Example of the Redcat kitchen dashboard with recent orders',
+    title: 'Dashboard',
+    live: 'Live',
+    stats: [
+      { label: 'Total orders', value: '12' },
+      { label: 'Dine-in', value: '8' },
+      { label: 'Delivery', value: '4' },
+      { label: 'Sales today', value: '$632' },
+    ],
+    recent: 'Recent orders',
+    orders: [
+      { id: '#1042', place: 'Table 7', time: '2 min ago', status: 'Preparing' },
+      { id: '#1041', place: 'Delivery', time: '3 min ago', status: 'On the way' },
+      { id: '#1040', place: 'Table 3', time: '5 min ago', status: 'Served' },
+    ],
+  },
+  analytics: {
+    label: 'Example of the Redcat analytics screen with sales and top dishes',
+    title: 'Analytics',
+    period: 'This week',
+    stats: [
+      { label: 'Total sales', value: '$2,840' },
+      { label: 'Total orders', value: '186' },
+      { label: 'Average order', value: '$15.27' }, // 2,840 / 186
+    ],
+    chart: 'Sales performance',
+    days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+    top: 'Top dishes',
     dishes: [
-      { id: 'burger', name: 'Smash burger' },
-      { id: 'pizza', name: 'Margherita' },
-      { id: 'bowl', name: 'Chicken bowl' },
-      { id: 'coffee', name: 'Iced coffee' },
+      { id: 'burger', name: 'Burger', share: '42%' },
+      { id: 'sushi', name: 'Sushi', share: '35%' },
+      { id: 'pizza', name: 'Pizza', share: '23%' },
     ],
-    kitchen: 'Kitchen screen',
-    waiting: 'Your order will land here',
-    delivery: { place: 'Delivery', item: 'Margherita', phone: '0500 00 00 00' },
-    other: { place: 'Table 2', item: 'Chicken bowl' },
-    // what the kitchen taps next, and what the customer then reads on the phone
-    steps: [
-      { status: 'New', action: 'Start cooking', customer: 'Your order is in the kitchen' },
-      { status: 'Preparing', action: 'Almost ready', customer: 'Your order is being prepared' },
-      { status: 'Almost ready', action: 'Done', customer: 'Your order is almost ready' },
-    ],
-    notification: { title: 'New online order', text: 'Phone number and location included' },
-    qr: 'Scan to order',
-  },
-
-  offer: {
-    title: 'Every order ends up in the same place',
-    text: 'Guests order from their table or from home. Your kitchen only watches one screen.',
-    cards: [
-      { id: 'table', title: 'At the table', text: 'Each table has a QR code. It opens the menu on the customer’s phone, and the order arrives with the table number.', order: 'Table 4', detail: 'Smash burger' },
-      { id: 'online', title: 'Online', text: 'Share one delivery link. Orders arrive with the customer’s phone number and location.', order: 'Delivery', detail: 'Margherita' },
-    ],
-    dashboard: 'One dashboard',
-    dashboardText: 'Tables, menu editing, orders and weekly earnings.',
   },
 
   how: {
-    title: 'From the table to the kitchen in four steps',
-    text: 'No app to install, and nothing new for your guests to learn.',
+    title: 'From the table to',
+    titleRed: 'the kitchen',
+    text: 'A seamless journey for every order.',
+    addToCart: 'Add to cart',
     steps: [
-      { title: 'Scan', text: 'The guest scans the QR code on the table. The menu opens in the browser.' },
-      { title: 'Order', text: 'They choose their dishes and send the order from their phone.' },
-      { title: 'Kitchen receives it', text: 'The order shows on the kitchen screen with the table number.' },
-      { title: 'Customer tracks it', text: 'They follow the order, and can edit it until it is almost ready.' },
+      { id: 'scan', title: 'Scan', text: 'Scan the QR code on your table.' },
+      { id: 'order', title: 'Order', text: 'Choose your dishes from your phone.' },
+      { id: 'prepare', title: 'Prepare', text: 'Your kitchen gets the order instantly.' },
+      { id: 'serve', title: 'Serve', text: 'Deliver the best experience.' },
     ],
-  },
-
-  video: {
-    title: 'See it in under a minute',
-    text: 'A real screen recording of Redcat, from the scan to the kitchen.',
-    play: 'Play the video',
-    placeholder: 'The video is coming soon',
-    placeholderText: 'Until then, ask for a free demo and try Redcat with your own menu.',
-    captions: 'English',
   },
 
   features: {
-    title: 'What your team and your guests get',
-    example: 'Example screen',
-    // image: null shows the drawn example. To use your own screenshot, put it in
-    // the `public` folder and write its name, for example image: '/tracking.webp'
-    items: [
-      { id: 'tracking', title: 'Order tracking and editing', text: 'Guests follow their order, and can change it until the kitchen marks it “almost ready”.', image: null },
-      { id: 'chatbot', title: 'A chatbot in 3 languages', text: 'It answers your customers’ questions, so your staff can stay with the tables.', image: null },
-      { id: 'waiter-call', title: 'Call waiter button', text: 'Guests ask for a waiter from their phone, without waving across the room.', image: null },
-      { id: 'notes', title: 'A note on each dish', text: 'Guests write what they want changed, and the kitchen reads it with the order.', image: null },
-      { id: 'tables', title: 'Table status', text: 'Mark a table as being cleaned or out of service.', image: null },
-      { id: 'reports', title: 'Reports and best sellers', text: 'Choose the dates, then see your report and which dishes sell the most.', image: null },
-      { id: 'waiter-order', title: 'Waiters can order too', text: 'If a guest prefers to talk, the waiter places the order for the table.', image: null },
-      { id: 'weak-internet', title: 'Keeps working on weak internet', text: 'A poor connection does not stop the service.', image: null },
+    notes: {
+      title: 'Guest dish notes',
+      text: 'Let your guests add special requests or notes for their dishes.',
+      field: 'Special instructions',
+      example: 'Less salt please',
+      button: 'Add note',
+    },
+    tables: {
+      title: 'Table status management',
+      text: 'Track table status in real time and manage your dining room.',
+      items: [
+        { name: 'Table 1', status: 'Dining', color: '#2e9e5b' },
+        { name: 'Table 2', status: 'Ready', color: '#e88a1a' },
+        { name: 'Table 3', status: 'Occupied', color: '#c8102e' },
+        { name: 'Table 4', status: 'Available', color: '#a39a96' },
+      ],
+    },
+  },
+
+  dashboard: {
+    line1: 'One dashboard.',
+    line2: 'Total control.',
+    text: 'Manage your menu, track orders, and monitor your restaurant’s performance, all in one place.',
+    list: ['Edit menu and prices', 'Track orders and earnings', 'Manage tables'],
+  },
+
+  pricing: {
+    title: 'Restaurant package',
+    text: 'Choose the perfect plan for your business.',
+    currency: 'Currency',
+    setup: 'setup',
+    monthly: 'per month',
+    button: 'Get a quote',
+    message: (name, currency) => `Hi Redcat! Can I get a quote for ${name}, in ${currency}?`,
+    orderNow: 'Order now',
+    cards: [
+      { id: 'dineIn', title: 'Dine-in', text: 'Let your guests order directly from their table with QR codes.' },
+      { id: 'online', title: 'Online ordering', text: 'Accept online orders from anywhere, anytime.' },
     ],
   },
 
+  faq: {
+    title: 'Good to know',
+    // a question stays hidden while its answer is ASK_ME
+    items: [
+      { q: 'Do I have to replace my current cash system?', a: 'No, Redcat runs on its own screen next to it.' },
+      { q: 'Do customers need to install an app?', a: 'No, the menu opens in the browser.' },
+      { q: 'What do I need?', a: 'Internet, a screen or tablet in the kitchen, and printed QR codes.' },
+      { q: 'How long does setup take?', a: ASK_ME },
+    ],
+  },
+
+  final: {
+    line1: 'Let’s put your menu',
+    line2: 'on the table.',
+    text: 'Get a free demo and see Redcat in action.',
+  },
+
+  // The window that opens from every "Get a free demo" button
   demo: {
-    title: 'We build a demo with your menu in 48 hours. Free.',
-    text: 'Fill in three details. WhatsApp opens with your message ready, and you attach your menu and logo in the chat.',
+    title: 'Get a free demo with your menu',
+    text: 'Ready in 48 hours. WhatsApp opens with your message written, and you attach your menu and logo in the chat.',
+    close: 'Close',
     fields: {
       restaurant: { label: 'Restaurant name', error: 'Write your restaurant’s name.' },
       city: { label: 'City', error: 'Write your city.' },
@@ -152,52 +180,11 @@ const en = {
       `Hi Redcat! I would like a free demo with my menu.\n\nRestaurant: ${restaurant}\nCity: ${city}\nWhatsApp: ${phone}\n\nI will attach my menu and my logo here in this chat.`,
   },
 
-  offers: {
-    title: 'Pick what your restaurant needs',
-    text: 'Start with the tables, add online orders when you are ready.',
-    currency: 'Currency',
-    setup: 'Setup',
-    monthly: 'Monthly',
-    quote: 'Get a quote',
-    button: 'Get free demo',
-    quoteMessage: (name, currency) => `Hi Redcat! Can I get a quote for the “${name}” offer, in ${currency}?`,
-    cards: [
-      { id: 'dineIn', name: 'Dine-in', text: 'For orders at the table.', includes: ['QR menus', 'Kitchen screen', 'Order tracking', 'Menu editing'] },
-      { id: 'both', name: 'Dine-in + online', text: 'For orders at the table and from home.', badge: 'Recommended', recommended: true, includes: ['Everything in Dine-in', 'Delivery link', 'Full dashboard'] },
-      {
-        id: 'complete', name: 'Complete', text: 'For restaurants that want it all.',
-        includes: ['Everything in Dine-in + online', 'Chatbot in 3 languages', 'Call waiter button', 'Note on each dish', 'Table cleaning and out-of-service status', 'Date reports and best sellers', 'Waiter places the order', 'Keeps working on weak internet'],
-      },
-    ],
-  },
-
-  founding: {
-    title: 'Be one of our first 5 restaurants',
-    discount: ASK_ME, // for example: '50% off the setup price'
-    withDiscount: (discount) => `${discount}, in return for your honest feedback.`,
-    withoutDiscount: 'Ask us about the founding offer, in return for your honest feedback.',
-    button: 'Ask about the founding offer',
-    message: 'Hi Redcat! I would like to be one of your first 5 restaurants. What is the founding offer?',
-  },
-
-  reviews: { title: 'What restaurants say' },
-
-  faq: {
-    title: 'Questions owners ask',
-    // a question stays hidden while its answer is ASK_ME
-    items: [
-      { q: 'Do I have to replace my current cash system?', a: 'No, Redcat runs on its own screen next to it.' },
-      { q: 'Do customers need to install an app?', a: 'No, the menu opens in the browser.' },
-      { q: 'What do I need?', a: 'Internet, a screen or tablet in the kitchen, and printed QR codes.' },
-      { q: 'How long does setup take?', a: ASK_ME },
-    ],
-  },
-
   footer: {
-    title: 'Let’s put your menu on the table',
+    email: 'Email',
     whatsapp: 'WhatsApp',
     instagram: 'Instagram',
-    email: 'Email',
+    contact: 'Contact us',
     message: 'Hi Redcat! I have a question about your restaurant ordering system.',
     copyright: '© 2027 Redcat. All rights reserved.',
   },

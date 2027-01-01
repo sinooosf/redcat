@@ -66,7 +66,7 @@ describe('AdminPage', () => {
   it('shows the visitor counters', async () => {
     const api = installApi();
     render(<AdminPage />);
-    expect(await screen.findByTestId('visits-today')).toHaveTextContent('56');
+    await waitFor(() => expect(screen.getByTestId('visits-today')).toHaveTextContent('56'));
     expect(screen.getByTestId('visits-last7')).toHaveTextContent('789');
     expect(screen.getByTestId('visits-total')).toHaveTextContent(/1,?234/);
     expect(api.mock.calls.some(([u]) => /\/admin\/stats\?tz=-?\d+/.test(u))).toBe(true); // sends the admin's time zone
