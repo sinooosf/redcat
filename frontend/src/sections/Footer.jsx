@@ -1,29 +1,37 @@
 import { EnvelopeSimple, InstagramLogo, WhatsappLogo } from '@phosphor-icons/react';
 import t, { contact } from '../content.js';
 import { instagramProfile, whatsappLink } from '../lib/whatsapp.js';
-import { Logo } from '../components/ui.jsx';
+import { Button, Wordmark } from '../components/ui.jsx';
 
 export default function Footer() {
   const f = t.footer;
-  const icons = [
-    { Icon: EnvelopeSimple, label: f.email, href: `mailto:${contact.email}` },
-    { Icon: WhatsappLogo, label: f.whatsapp, href: whatsappLink(f.message) },
-    { Icon: InstagramLogo, label: f.instagram, href: instagramProfile },
+  const links = [
+    { Icon: WhatsappLogo, label: f.whatsapp, text: contact.whatsappLabel, href: whatsappLink(f.message) },
+    { Icon: InstagramLogo, label: f.instagram, text: contact.instagram, href: instagramProfile },
+    { Icon: EnvelopeSimple, label: f.email, text: contact.email, href: `mailto:${contact.email}` },
   ];
-  const ext = (href) => (href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {});
   return (
-    <footer className="on-dark bg-wine text-white">
-      <div className="wrap flex flex-col items-center gap-6 py-9 lg:flex-row lg:justify-between">
-        <a href="#top" aria-label="Redcat" className="text-white no-underline"><Logo className="text-[1.5rem]" /></a>
-        <nav aria-label="Footer" className="flex flex-wrap justify-center gap-x-6 gap-y-1 lg:gap-x-9">
-          {t.nav.links.map((l) => <a key={l.id} href={`#${l.id}`} className="py-2.5 font-semibold text-white no-underline hover:underline">{l.label}</a>)}
-        </nav>
-        <div className="flex items-center gap-1 lg:border-s lg:border-white/25 lg:ps-8">
-          {icons.map(({ Icon, label, href }) => <a key={label} href={href} {...ext(href)} aria-label={label} className="grid size-11 place-items-center rounded-full text-white hover:bg-white/10"><Icon size={26} weight="fill" /></a>)}
-          <a href={whatsappLink(f.message)} target="_blank" rel="noreferrer" className="ms-2 py-2.5 font-semibold text-white no-underline hover:underline">{f.contact}</a>
+    <footer id="contact" className="on-dark overflow-clip rounded-t-[44px] bg-burgundy pt-16 text-canvas md:rounded-t-[90px] md:pt-24">
+      <div className="wrap">
+        <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
+          <div>
+            <h2 className="display h2 mb-7 mt-0">{f.title}</h2>
+            <Button href="#demo" kind="light">{t.hero.primary}</Button>
+          </div>
+          <ul className="m-0 grid list-none content-start gap-2 p-0">
+            {links.map(({ Icon, label, text, href }) => (
+              <li key={label}>
+                <a href={href} {...(href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})} className="flex min-h-14 items-center gap-4 text-canvas no-underline hover:underline">
+                  <Icon size={30} weight="fill" aria-hidden="true" className="shrink-0" />
+                  <span><span className="block text-sm">{label}</span><b className="text-[1.15rem]">{text}</b></span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
+        <div aria-hidden="true" className="mt-14 flex justify-center md:mt-20"><Wordmark className="text-[14.5vw] leading-none min-[1200px]:text-[11.2rem]" /></div>
+        <p className="mb-0 mt-8 pb-7 text-center text-sm">{f.copyright}</p>
       </div>
-      <p className="m-0 border-t border-white/15 py-5 text-center text-sm text-cream">{f.copyright}</p>
     </footer>
   );
 }

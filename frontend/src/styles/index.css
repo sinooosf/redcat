@@ -1,87 +1,92 @@
+@import "@fontsource-variable/archivo/standard.css";
 @import "@fontsource/plus-jakarta-sans/500.css";
 @import "@fontsource/plus-jakarta-sans/600.css";
 @import "@fontsource/plus-jakarta-sans/700.css";
 @import "@fontsource/plus-jakarta-sans/800.css";
+@import "@fontsource/montserrat/800.css";
 @import "tailwindcss";
 
-@theme {
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --color-red-brand: #c8102e;
-  --color-burgundy: #780018;
-  --color-wine: #570014;
-  --color-cream: #fff5ed;
-  --color-warm: #fffaf6;
-  --color-ink: #171313;
-  --color-muted: #655b57;
-  --color-blush: #fce3e0;
-  --color-line: #f0d9d0;
-  --color-rose: #ff6b81; /* the brighter red/pink, only on burgundy */
-  --shadow-card: 0 1px 2px rgba(87, 0, 20, 0.05), 0 10px 28px rgba(87, 0, 20, 0.07);
-  --shadow-device: 0 30px 60px rgba(60, 20, 10, 0.32), 0 8px 18px rgba(60, 20, 10, 0.2);
+/* Redcat colors: the same values as the previous website */
+:root {
+  --redcat-canvas: #fff1ee;
+  --redcat-warm: #fff8f6;
+  --redcat-blush: #fce8e6;
+  --redcat-red: #f20d2e;
+  --redcat-red-deep: #d60a27;
+  --redcat-wine: #5e0e19;
+  --redcat-burgundy: #690f17;
+  --redcat-text: #3d1118;
+  --redcat-muted: #5b4c4f;
+  --nav-h: 80px; /* space taken by the floating navbar */
+  --focus: var(--redcat-red-deep);
 }
 
-html { scroll-padding-top: 84px; -webkit-text-size-adjust: 100%; }
+@theme {
+  --font-brand: "Montserrat", sans-serif;
+  --font-display: "Archivo Variable", "Plus Jakarta Sans", sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-canvas: var(--redcat-canvas);
+  --color-warm: var(--redcat-warm);
+  --color-blush: var(--redcat-blush);
+  --color-red-brand: var(--redcat-red);
+  --color-red-deep: var(--redcat-red-deep);
+  --color-wine: var(--redcat-wine);
+  --color-burgundy: var(--redcat-burgundy);
+  --color-ink: var(--redcat-text);
+  --color-muted: var(--redcat-muted);
+}
+
+html { scroll-padding-top: calc(var(--nav-h) + 8px); -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
   font-family: var(--font-sans);
   font-weight: 500;
-  background: var(--color-cream);
-  color: var(--color-ink);
+  background: var(--redcat-canvas);
+  color: var(--redcat-text);
   -webkit-font-smoothing: antialiased;
 }
 button { cursor: pointer; }
-:focus-visible { outline: 3px solid var(--focus, #c8102e); outline-offset: 3px; }
-.on-dark { --focus: #fff5ed; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.on-dark { --focus: var(--redcat-canvas); }
 
-.wrap { width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: 20px; }
-@media (min-width: 768px) { .wrap { padding-inline: 36px; } }
+.display {
+  font-family: var(--font-display);
+  font-stretch: 122%;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.h1 { font-size: clamp(2.1rem, 9.6vw, 3.5rem); }
+.h2 { font-size: clamp(1.75rem, 7vw, 2.9rem); line-height: 1.05; }
+.h3 { font-size: 1.3rem; line-height: 1.12; letter-spacing: -0.025em; }
+@media (min-width: 1024px) { .h1 { font-size: clamp(2.5rem, 4.1vw, 3.7rem); } }
 
-.h1, .h2 { margin: 0; font-weight: 800; letter-spacing: -0.035em; text-wrap: balance; }
-.h1 { font-size: clamp(2.35rem, 10.4vw, 3.3rem); line-height: 1.04; }
-.h2 { font-size: clamp(1.9rem, 7.6vw, 2.9rem); line-height: 1.1; }
-@media (min-width: 1024px) { .h1 { font-size: clamp(2.6rem, 4.25vw, 4rem); } }
+.wrap { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: 16px; }
+@media (min-width: 768px) { .wrap { padding-inline: 32px; } }
 
-/* Product screens: everything inside is sized in em, and 1em follows the width of the screen */
+/* Small drift, used only in the hero and the free demo section */
+.drift { animation: drift var(--dur, 5s) ease-in-out var(--dly, 0s) infinite alternate; }
+@keyframes drift { from { translate: 0 -4px; } to { translate: 0 5px; } }
+
+/* Feature cards: they jump out of the phone by themselves (see Features.jsx) */
+@media (prefers-reduced-motion: no-preference) {
+  .app-card { transition: transform 0.75s cubic-bezier(0.25, 1.25, 0.45, 1) var(--wait), opacity 0.2s linear var(--wait); }
+  .cards-in .app-card { opacity: 0; transform: translate(var(--from-x, 0), var(--from-y, 0)) scale(0.2); }
+  .app-view { animation: app-view 0.3s ease; }
+}
+@keyframes app-view { from { opacity: 0; scale: 0.94; } }
+
+/* Dashboard picture: sized in em, and 1em follows the width of the picture */
 .screen { container-type: inline-size; }
 .screen-body { font-size: 2.8cqw; }
 .side-label { display: none; }
 @container (min-width: 430px) { .screen-body { font-size: 2.25cqw; } .side-label { display: inline; } }
 
-.tilt-left, .tilt-right { transform-style: flat; }
-@media (min-width: 768px) {
-  .tilt-right { transform: perspective(1600px) rotateY(-9deg) rotateX(3deg) rotateZ(0.6deg); }
-  .tilt-left { transform: perspective(1700px) rotateY(11deg) rotateX(2deg) rotateZ(-1.2deg); }
+.ticket-in { animation: ticket-in 0.35s cubic-bezier(0.2, 1.4, 0.4, 1); }
+@keyframes ticket-in { from { scale: 0.85; } to { scale: 1; } }
+
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+@media (prefers-reduced-motion: reduce) {
+  .drift, .ticket-in { animation: none; }
 }
-
-.lift { transition: transform 0.25s ease, box-shadow 0.25s ease; }
-.zoom { transition: transform 0.5s ease; }
-.chart-line { stroke-dasharray: 1; stroke-dashoffset: 0; }
-
-dialog::backdrop { background: rgba(87, 0, 20, 0.6); }
-
-@media (hover: hover) {
-  .lift:hover { transform: translateY(-4px); box-shadow: 0 2px 4px rgba(87, 0, 20, 0.05), 0 18px 40px rgba(87, 0, 20, 0.12); }
-  .lift:hover .zoom { transform: scale(1.04); }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  html { scroll-behavior: smooth; }
-  .btn { transition: transform 0.18s ease, background-color 0.18s ease; }
-  .btn:hover { transform: scale(1.03); }
-  .btn svg { transition: transform 0.18s ease; }
-  .btn:hover svg { transform: translateX(3px); }
-  .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.6s ease var(--wait, 0s), transform 0.6s cubic-bezier(0.2, 0.7, 0.3, 1) var(--wait, 0s); }
-  .reveal.is-in { opacity: 1; transform: none; }
-  .reveal .chart-line { stroke-dashoffset: 1; }
-  .reveal.is-in .chart-line { stroke-dashoffset: 0; transition: stroke-dashoffset 1.6s ease 0.35s; }
-  .reveal .chart-fill { opacity: 0; }
-  .reveal.is-in .chart-fill { opacity: 1; transition: opacity 0.7s ease 1.3s; }
-  .float { animation: float 6s ease-in-out infinite alternate; }
-  .live-dot { animation: live 1.8s ease-in-out infinite alternate; }
-  .menu-open { animation: menu 0.22s ease; }
-  dialog[open] { animation: menu 0.22s ease; }
-}
-@media (prefers-reduced-motion: reduce) { .lift:hover, .lift:hover .zoom { transform: none; } }
-@keyframes float { from { translate: 0 -3px; } to { translate: 0 4px; } }
-@keyframes live { to { opacity: 0.35; } }
-@keyframes menu { from { opacity: 0; translate: 0 -8px; } }
